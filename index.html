@@ -186,7 +186,7 @@ textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;ba
 }
 /* Wrapper de columnas: en móvil no altera nada */
 .cols{display:contents}
-.pbk{margin:-4px 0 8px;text-align:right}.pbt{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:11.5px;color:var(--mu)}.pbt b{font-size:13px;color:#f3dc82}.pbk.done .pbt b{color:#a3c46a}.pbk .bar{margin-top:4px;height:8px}
+.pb2c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbq .pbt{justify-content:space-between}.pbk{margin:-4px 0 8px;text-align:right}.pbt{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:11.5px;color:var(--mu)}.pbt b{font-size:13px;color:#f3dc82}.pbk.done .pbt b{color:#a3c46a}.pbk .bar{margin-top:4px;height:8px}
 .entryline.noc{grid-template-columns:24px minmax(70px,1fr) minmax(112px,auto) 28px}.entryhead.noc{grid-template-columns:minmax(0,1fr) minmax(108px,auto);padding-right:34px}
 .pendbar{background:linear-gradient(145deg,#2c2f36,#17181c);border:1px solid var(--bd);border-left:4px solid #e2bd62;border-radius:14px;padding:9px 12px;margin:8px 0;box-shadow:inset 0 1px 0 #ffffff1f,0 6px 16px #0009}
 .pendbar.done{border-left-color:#7a9a4a}
@@ -273,8 +273,10 @@ function setPeriod(on){if(D.qEnabled===on)return;D.qEnabled=on;save();R();toast(
 function periodAmount(x){return (+x.q||0)+(+x.m||0)}
 function paidPeriod(o,k,x,p){if(p!=='all')return !!paid(o,k,x,p);if(o.g.find(z=>z.k===k&&z.n===x.n&&z.src==='all'))return true;return (!amt(x,'q')||!!paid(o,k,x,'q'))&&(!amt(x,'m')||!!paid(o,k,x,'m'))}
 function pend(o,k){return o[k].reduce((a,x)=>D.qEnabled?a+(paid(o,k,x,'q')?0:amt(x,'q'))+(paid(o,k,x,'m')?0:amt(x,'m')):a+(paidPeriod(o,k,x,'all')?0:periodAmount(x)),0)}
-function pendBk(o,k){const T=sm(o[k]),P=pend(o,k),pc=T>0?Math.max(0,Math.min(100,(T-P)/T*100)):0,mk={nec:'n',des:'d',aho:'a'}[k];
-return `<div class="pbk ${T>0&&P<=.5?'done':''}"><div class="pbt"><span>${T>0&&P<=.5?'✅':'⏳'} Pendiente</span><b>${$(P)}</b></div><div class="bar" data-h="Avance de pago: ${pc.toFixed(0)}% pagado"><i class="metal-${mk}" style="width:${pc}%"></i></div></div>`}
+function pendP(o,k,p){const T=o[k].reduce((a,x)=>a+amt(x,p),0),P=o[k].reduce((a,x)=>a+(paid(o,k,x,p)?0:amt(x,p)),0);return{T,P,pc:T>0?Math.max(0,Math.min(100,(T-P)/T*100)):0}}
+function pendBk(o,k){const mk={nec:'n',des:'d',aho:'a'}[k],blk=(lb,T,P,pc)=>`<div class="pbq ${T>0&&P<=.5?'done':''}"><div class="pbt"><span>${lb} ${T>0&&P<=.5?'✅':'⏳'} Pendiente</span><b>${$(P)}</b></div><div class="bar" data-h="${lb}: ${pc.toFixed(0)}% pagado"><i class="metal-${mk}" style="width:${pc}%"></i></div></div>`;
+if(D.qEnabled){const a=pendP(o,k,'q'),b=pendP(o,k,'m');return `<div class="pbk pb2c">${blk('Q1',a.T,a.P,a.pc)}${blk('Q2',b.T,b.P,b.pc)}</div>`}
+const T=sm(o[k]),P=pend(o,k),pc=T>0?Math.max(0,Math.min(100,(T-P)/T*100)):0;return `<div class="pbk">${blk('Mes',T,P,pc)}</div>`}
 function vM(){const o=cur();return `<div class="viewtitle">🗓️ Registro y seguimiento mensual</div><div class="viewsub">Cada registro reúne presupuesto, pagos y edición en una sola línea.</div>`+mch()+periodControl()+`<div class="cols"><div id="sum">${sumH(calc(o),calc(o))}</div>`+SC.map(c=>sec(...c,o)).join('')+logC(o)+`</div>`}
 
 function editLine(k,i){const x=cur()[k].find(z=>z.id===i);if(!x)return;sheet(`<h3>✎ Editar registro</h3><div class="formgrid"><label>Nombre<input id="en" value="${esc(x.n)}"></label><label>Icono<select id="ei">${['💼','🏠','💡','💧','🛒','🚗','💳','🎓','🎄','🎁','🍽️','📱','📈','🐷','🚨','✨','🔹','🧾','✈️','🦷','📺'].map(v=>`<option ${v===ico(x)?'selected':''}>${v}</option>`).join('')}</select></label>${D.qEnabled?`<label>Quincena 1<input id="eq" inputmode="decimal" value="${qv(x.q)}"></label><label>Quincena 2<input id="em" inputmode="decimal" value="${qv(x.m)}"></label>`:`<label style="grid-column:1/-1">Monto mensual<input id="emall" inputmode="decimal" value="${qv(periodAmount(x))}"></label>`}</div><div class="f"><button class="gold" onclick="saveLine('${k}','${i}')">Guardar</button><button onclick="removeLine('${k}','${i}')">Eliminar</button></div>${k==='aho'?`<button class="bw" onclick="repFwd('${i}')">🔁 Aplicar a los meses siguientes</button>`:''}`)}
