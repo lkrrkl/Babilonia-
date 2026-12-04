@@ -135,16 +135,29 @@ textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;ba
    ============================================================ */
 @media(min-width:900px){
   body{font-size:16px;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-  .w{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;padding:22px}
+  .w{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;padding:16px}
   /* Cabeceras y controles siempre a todo el ancho */
-  .w>.top,.w>.viewtitle,.w>.viewsub,.w>.mg,.w>.chips,.w>.periodbar,.w>.grid,.w>.extraGrid,.w>.bn{grid-column:1/-1}
+  .w>.top,.w>.viewtitle,.w>.viewsub,.w>.mg,.w>.chips,.w>.periodbar,.w>.pendbar,#pend,.w>.grid,.w>.extraGrid,.w>.bn,.w>.cols{grid-column:1/-1}
   .w>.viewtitle{margin-top:2px;font-size:22px}
   /* Tarjetas fluyen en dos columnas */
   .w>.card{grid-column:auto;margin:0}
   .w>.card{margin:0}
-  #sum{grid-column:1/-1 !important}
+  /* Tarjetas en columnas tipo masonry: sin huecos entre filas */
+  .cols{display:block;column-count:2;column-gap:10px}
+  .cols>*{break-inside:avoid;display:block;margin:0 0 10px}
+  .cols>.card,.cols>#sum>.card{margin:0 0 10px;width:100%}
+  .cols>#sum{margin:0 0 10px}
+  .cols>#sum>.card{margin:0}
+  /* Resumen anual: tarjeta de resumen a todo el ancho, dona a la izquierda y barras a la derecha */
+  .w>.card:has(>.sm){grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:28px;row-gap:2px;align-items:center}
+  .w>.card:has(>.sm)>.sm{grid-column:1;grid-row:1/span 6}
+  .w>.card:has(>.sm)>:not(.sm){grid-column:2}
+  .card{padding:12px}
+  .entryline{padding:5px 0;min-height:36px}
+  .w>.viewtitle{margin-bottom:0}.w>.viewsub{margin:-4px 0 0}
+  .mg{margin:2px 0}.chips{padding:2px 0}
   /* Resumen anual: 4 meses por fila */
-  .w>.grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .w>.grid{grid-template-columns:repeat(4,1fr);gap:10px}
   .mc{padding:12px}
   /* Dona del resumen más grande */
   .sm svg{width:136px;height:136px}
@@ -164,12 +177,21 @@ textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;ba
 }
 @media(min-width:1280px){
   .w{max-width:1340px;grid-template-columns:1fr 1fr 1fr}
-  .w>.top,.w>.viewtitle,.w>.viewsub,.w>.mg,.w>.chips,.w>.periodbar,.w>.grid,.w>.extraGrid,.w>.bn,#sum{grid-column:1/-1 !important}
+  .w>.top,.w>.viewtitle,.w>.viewsub,.w>.mg,.w>.chips,.w>.periodbar,.w>.pendbar,#pend,.w>.grid,.w>.extraGrid,.w>.bn,.w>.cols{grid-column:1/-1 !important}
+  .cols{column-count:3}
   /* Resumen anual: 6 meses por fila */
   .w>.grid{grid-template-columns:repeat(6,1fr)}
   /* Tarjetas principales en 3 columnas, salvo resumen */
   .fab{right:max(20px,calc(50% - 640px))}
 }
+/* Wrapper de columnas: en móvil no altera nada */
+.cols{display:contents}
+.pbk{margin:-4px 0 8px;text-align:right}.pbt{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:11.5px;color:var(--mu)}.pbt b{font-size:13px;color:#f3dc82}.pbk.done .pbt b{color:#a3c46a}.pbk .bar{margin-top:4px;height:8px}
+.entryline.noc{grid-template-columns:24px minmax(70px,1fr) minmax(112px,auto) 28px}.entryhead.noc{grid-template-columns:minmax(0,1fr) minmax(108px,auto);padding-right:34px}
+.pendbar{background:linear-gradient(145deg,#2c2f36,#17181c);border:1px solid var(--bd);border-left:4px solid #e2bd62;border-radius:14px;padding:9px 12px;margin:8px 0;box-shadow:inset 0 1px 0 #ffffff1f,0 6px 16px #0009}
+.pendbar.done{border-left-color:#7a9a4a}
+.pb1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px}.pb1 b{font-size:18px;color:#f3dc82}.pendbar.done .pb1 b{color:#a3c46a}
+.pb2{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:11.5px;color:var(--mu)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><base target="_blank">
 </head><body><div id="hn"></div><div id="ts"></div><div id="app"></div><nav id="nav"></nav>
 <script>
@@ -236,11 +258,12 @@ return `<div class="viewtitle">📅 Resumen Anual</div><div class="viewsub">Bala
 return `<div class="mc ${i==D.mo?'on':''}" onclick="go(${i})"><b>${MN[i]}</b> ${sg(calc(o))=='1111'?'🏆':''}<div class="stk"><i class="metal-n" style="width:${r.n/mx*100}%"></i><i class="metal-d" style="width:${r.d/mx*100}%"></i><i class="metal-a" style="width:${r.a/mx*100}%"></i><i class="metal-bal" style="width:${sd/mx*100}%"></i></div>${MR.map(([k,m,e,n])=>`<div class="mrow" title="${n}"><span class="meticon xs ${m}">${e}</span><span class="${k=='sal'&&v[k]<0?'bad':''}">${$(v[k])}</span></div>`).join('')}</div>`}).join('')+'</div>'}
 const ni=(p,v,h)=>`<input data-h="${h}" inputmode="decimal" value="${v==null?'':fN(v)}" onfocus="this.value=this.value.replace(/,/g,'')" onblur="this.value=this.value===''?'':fN(pn(this.value)||0)" oninput="${p}this.value)">`;
 function row(k,x,o){
+if(k==='inc')return `<div class="entryline noc"><span class="entryico">${ico(x)}</span><span class="entryname">${esc(x.n)}</span><span class="entryamount">${D.qEnabled?`<span class="amount">Q1 ${$(amt(x,'q'))}</span><span class="amount">Q2 ${$(amt(x,'m'))}</span>`:`<span class="amount">Mes ${$(periodAmount(x))}</span>`}</span><button class="editicon" title="Editar registro" onclick="editLine('${k}','${x.id}')">✎</button></div>`;
 const q=amt(x,'q'),m=amt(x,'m'),p1=paid(o,k,x,'q'),p2=paid(o,k,x,'m'),all=paidPeriod(o,k,x,'all');
 return `<div class="entryline"><span class="entryico">${ico(x)}</span><span class="entryname">${esc(x.n)}</span><span class="entryamount">${D.qEnabled?`<span class="amount ${p1?'checkedamt':''}">Q1 ${$(q)}</span><span class="amount ${p2?'checkedamt':''}">Q2 ${$(m)}</span>`:`<span class="amount ${all?'checkedamt':''}">Mes ${$(periodAmount(x))}</span>`}</span><span class="entrychecks">${D.qEnabled?`<button class="check ${p1?'yes':''}" title="Marcar quincena 1" onclick="tg('${k}','${x.id}','q')">${p1?'✓':'○'}</button><button class="check ${p2?'yes':''}" title="Marcar quincena 2" onclick="tg('${k}','${x.id}','m')">${p2?'✓':'○'}</button>`:`<button class="check ${all?'yes':''}" title="Marcar mes" onclick="tg('${k}','${x.id}','all')">${all?'✓':'○'}</button>`}</span><button class="editicon" title="Editar registro" onclick="editLine('${k}','${x.id}')">✎</button></div>`
 }
-function exRow(k,x,i){const q=x.q||'—',m=x.m||'—';return `<div class="entryline example" onclick="useEx('${k}',${i})" title="Toca para usar este ejemplo"><span class="entryico">${x.icon||'🔹'}</span><span class="entryname">${esc(x.n)}<small>ejemplo</small></span><span class="entryamount">${D.qEnabled?`<span class="amount">Q1 ${q}</span><span class="amount">Q2 ${m}</span>`:`<span class="amount">Mes ${q!=='—'&&m!=='—'?'…':(m!=='—'?m:q)}</span>`}</span><span class="entrychecks"><button class="check" tabindex="-1">○</button>${D.qEnabled?'<button class="check" tabindex="-1">○</button>':''}</span><button class="editicon" tabindex="-1">✎</button></div>`}
-function sec(k,ic,t,c,o){const empty=!o[k].length,ex=EX[k]||[],lo=o.g.filter(x=>!x.src&&x.k===k),loH=lo.length?`<div class="lgl" data-h="Gastos sueltos enviados a esta columna con el botón ➕"><span>🧾 Gastos sueltos (${lo.length})</span><b>${$(lo.reduce((a,x)=>a+x.a,0))}</b></div>`:'';const body=empty?`<div class="exhint">Ejemplos · toca uno para agregarlo a tu presupuesto</div>${ex.map((x,i)=>exRow(k,x,i)).join('')}`:o[k].map(x=>row(k,x,o)).join('');return `<div class="card cat-${k}"><div class="sh" style="--c:var(${c})"><span>${ic} ${t}</span><b id="t-${k}">${$(sm(o[k]))}</b></div><div class="entryhead"><span>Concepto</span><span>Importe</span><span>Pagado</span></div>${body}${loH}<button class="add" onclick="add('${k}')">＋ Agregar ${t.toLowerCase()}</button></div>`}
+function exRow(k,x,i){const q=x.q||'—',m=x.m||'—';return `<div class="entryline example ${k==='inc'?'noc':''}" onclick="useEx('${k}',${i})" title="Toca para usar este ejemplo"><span class="entryico">${x.icon||'🔹'}</span><span class="entryname">${esc(x.n)}<small>ejemplo</small></span><span class="entryamount">${D.qEnabled?`<span class="amount">Q1 ${q}</span><span class="amount">Q2 ${m}</span>`:`<span class="amount">Mes ${q!=='—'&&m!=='—'?'…':(m!=='—'?m:q)}</span>`}</span>${k==='inc'?'':`<span class="entrychecks"><button class="check" tabindex="-1">○</button>${D.qEnabled?'<button class="check" tabindex="-1">○</button>':''}</span>`}<button class="editicon" tabindex="-1">✎</button></div>`}
+function sec(k,ic,t,c,o){const empty=!o[k].length,ex=EX[k]||[],lo=o.g.filter(x=>!x.src&&x.k===k),loH=lo.length?`<div class="lgl" data-h="Gastos sueltos enviados a esta columna con el botón ➕"><span>🧾 Gastos sueltos (${lo.length})</span><b>${$(lo.reduce((a,x)=>a+x.a,0))}</b></div>`:'';const body=empty?`<div class="exhint">Ejemplos · toca uno para agregarlo a tu presupuesto</div>${ex.map((x,i)=>exRow(k,x,i)).join('')}`:o[k].map(x=>row(k,x,o)).join('');return `<div class="card cat-${k}"><div class="sh" style="--c:var(${c})"><span>${ic} ${t}</span><b id="t-${k}">${$(sm(o[k]))}</b></div>${k==='inc'?'':`<div id="pb-${k}">${pendBk(o,k)}</div>`}<div class="entryhead ${k==='inc'?'noc':''}"><span>Concepto</span><span>Importe</span>${k==='inc'?'':'<span>Pagado</span>'}</div>${body}${loH}<button class="add" onclick="add('${k}')">＋ Agregar ${t.toLowerCase()}</button></div>`}
 function useEx(k,i){const x=(EX[k]||[])[i];if(!x)return;const q=x.q?pn(String(x.q).replace(/\s/g,'').replace(',','.')):null,m=x.m?pn(String(x.m).replace(/\s/g,'').replace(',','.')):null;const itm=it(x.n,isNaN(q)?null:q,isNaN(m)?null:m);itm.icon=x.icon||ico(x.n);cur()[k].push(itm);save();R();toast('✓ '+x.n+' agregado · edita los montos')}
 
 
@@ -249,7 +272,10 @@ function periodControl(){return `<div class="periodbar"><div><strong>Periodo de 
 function setPeriod(on){if(D.qEnabled===on)return;D.qEnabled=on;save();R();toast(on?'🌓 Control por quincena activado':'🌕 Control mensual activado: se suman ambos periodos')}
 function periodAmount(x){return (+x.q||0)+(+x.m||0)}
 function paidPeriod(o,k,x,p){if(p!=='all')return !!paid(o,k,x,p);if(o.g.find(z=>z.k===k&&z.n===x.n&&z.src==='all'))return true;return (!amt(x,'q')||!!paid(o,k,x,'q'))&&(!amt(x,'m')||!!paid(o,k,x,'m'))}
-function vM(){const o=cur();return `<div class="viewtitle">🗓️ Registro y seguimiento mensual</div><div class="viewsub">Cada registro reúne presupuesto, pagos y edición en una sola línea.</div>`+mch()+periodControl()+`<div id="sum">${sumH(calc(o),calc(o))}</div>`+SC.map(c=>sec(...c,o)).join('')+logC(o)}
+function pend(o,k){return o[k].reduce((a,x)=>D.qEnabled?a+(paid(o,k,x,'q')?0:amt(x,'q'))+(paid(o,k,x,'m')?0:amt(x,'m')):a+(paidPeriod(o,k,x,'all')?0:periodAmount(x)),0)}
+function pendBk(o,k){const T=sm(o[k]),P=pend(o,k),pc=T>0?Math.max(0,Math.min(100,(T-P)/T*100)):0,mk={nec:'n',des:'d',aho:'a'}[k];
+return `<div class="pbk ${T>0&&P<=.5?'done':''}"><div class="pbt"><span>${T>0&&P<=.5?'✅':'⏳'} Pendiente</span><b>${$(P)}</b></div><div class="bar" data-h="Avance de pago: ${pc.toFixed(0)}% pagado"><i class="metal-${mk}" style="width:${pc}%"></i></div></div>`}
+function vM(){const o=cur();return `<div class="viewtitle">🗓️ Registro y seguimiento mensual</div><div class="viewsub">Cada registro reúne presupuesto, pagos y edición en una sola línea.</div>`+mch()+periodControl()+`<div class="cols"><div id="sum">${sumH(calc(o),calc(o))}</div>`+SC.map(c=>sec(...c,o)).join('')+logC(o)+`</div>`}
 
 function editLine(k,i){const x=cur()[k].find(z=>z.id===i);if(!x)return;sheet(`<h3>✎ Editar registro</h3><div class="formgrid"><label>Nombre<input id="en" value="${esc(x.n)}"></label><label>Icono<select id="ei">${['💼','🏠','💡','💧','🛒','🚗','💳','🎓','🎄','🎁','🍽️','📱','📈','🐷','🚨','✨','🔹','🧾','✈️','🦷','📺'].map(v=>`<option ${v===ico(x)?'selected':''}>${v}</option>`).join('')}</select></label>${D.qEnabled?`<label>Quincena 1<input id="eq" inputmode="decimal" value="${qv(x.q)}"></label><label>Quincena 2<input id="em" inputmode="decimal" value="${qv(x.m)}"></label>`:`<label style="grid-column:1/-1">Monto mensual<input id="emall" inputmode="decimal" value="${qv(periodAmount(x))}"></label>`}</div><div class="f"><button class="gold" onclick="saveLine('${k}','${i}')">Guardar</button><button onclick="removeLine('${k}','${i}')">Eliminar</button></div>${k==='aho'?`<button class="bw" onclick="repFwd('${i}')">🔁 Aplicar a los meses siguientes</button>`:''}`)}
 function qv(v){return v===null||v===undefined||v===''||isNaN(v)?'':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -266,7 +292,7 @@ const Sr=ys.map(net),has=Sr.flat().some(v=>v!==0);
 const ch=lineChart({series:ys.map((y,j)=>({name:String(y),color:pal[j%5],vals:Sr[j],fill:y===D.y,w:y===D.y?3.4:1.8})),ref:11,h:200,tip:i=>`<b>${MFULL[i]}</b>${ys.map((y,j)=>`<i style="background:${pal[j%5]}"></i>${y}: ${$(Sr[j][i])}`).join('<br>')}`});
 return `<div class="card cat-aho"><div class="sh"><span>📊 Comparación entre años</span></div>${ch}${has?'':'<div class="exhint">Sin datos todavía.</div>'}</div>`+ys.map((y,j)=>{const T=tot(D.yrs[y]),pc=T.i?T.a/T.i*100:0;return `<div class="card"><div class="sh" style="--c:${pal[j%5]}"><span>${y}</span><b>🐷 ${$(T.a)}</b></div><div class="bar"><i class="metal-${mt[j%5]}" style="width:${Math.min(pc,100)}%"></i><b style="left:${gl}%"></b></div><div class="lgl"><span>💰 ${$(T.i)}</span><span>${pc.toFixed(1)}% ${T.i&&pc>=gl?'✅':'⚠️'} meta ${gl}%</span></div></div>`}).join('')}
 const lastD=()=>new Date(D.y,D.mo+1,0).getDate(),amt=(x,p)=>+x[p]||0,paid=(o,k,x,p)=>o.g.find(z=>z.k==k&&z.n==x.n&&z.src==p);
-const allP=o=>SC.every(c=>o[c[0]].every(x=>D.qEnabled?['q','m'].every(p=>!amt(x,p)||paid(o,c[0],x,p)):(!periodAmount(x)||paidPeriod(o,c[0],x,'all'))));
+const allP=o=>KS.every(c=>o[c[0]].every(x=>D.qEnabled?['q','m'].every(p=>!amt(x,p)||paid(o,c[0],x,p)):(!periodAmount(x)||paidPeriod(o,c[0],x,'all'))));
 function payD(p){const t=new Date(),q=n=>String(n).padStart(2,'0'),d=t.getFullYear()==D.y&&t.getMonth()==D.mo?t.getDate():(p=='q'?15:lastD());return `${D.y}-${q(D.mo+1)}-${q(d)}`}
 function tg(k,i,p){const o=cur(),x=o[k].find(z=>z.id==i),value=p==='all'?periodAmount(x):amt(x,p),e=p==='all'?paidPeriod(o,k,x,'all'):paid(o,k,x,p);if(e){o.g=o.g.filter(z=>!(z.k===k&&z.n===x.n&&(p==='all'?['q','m','all'].includes(z.src):z===e)))}else if(value){if(p==='all')o.g=o.g.filter(z=>!(z.k===k&&z.n===x.n&&['q','m'].includes(z.src)));o.g.push({id:id(),d:payD(p==='q'?'q':'m'),k,n:x.n,a:value,src:p==='all'?'all':p});toast((k=='inc'?'💰 Recibido ':'✔ Registrado ')+$(value))}save();R();if(!e&&allP(o))toast('🎉 ¡Mes completo!')}
 function pall(k,p){const o=cur(),value=x=>p==='all'?periodAmount(x):amt(x,p),un=o[k].filter(x=>value(x)>0&&!paidPeriod(o,k,x,p));if(un.length)un.forEach(x=>o.g.push({id:id(),d:payD(p==='q'?'q':'m'),k,n:x.n,a:value(x),src:p==='all'?'all':p}));else o.g=o.g.filter(z=>!(z.k==k&&(p==='all'?z.src==='all':z.src===p)));save();R();if(un.length&&allP(o))toast('🎉 ¡Mes completo!')}
@@ -348,9 +374,9 @@ function saveName(){
   D.name=n;D.setupDone=true;cx();toast('Nombre actualizado');
 }
 function R(){chn=0;const ys=Object.keys(D.yrs).map(Number).sort(),i=ys.indexOf(D.y);ls=sg(calc(cur()));
-g('app').innerHTML=`<div class="w"><div class="top"><h1><img class="logo" src="${ICON}" alt=""><span class="brand">BABILONIA</span>${D.name?`<span class="uname">${esc(D.name)}</span>`:''}</h1><div class="yr"><input id="yi" type="text" inputmode="numeric" maxlength="4" list="yl" autocomplete="off" aria-label="Año" value="${D.y}" data-h="📅 Escribe el año (ej. 2027). Si no existe, se crea vacío" onfocus="this.select()" onchange="setYear(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><datalist id="yl">${ys.map(y=>`<option value="${y}">`).join('')}</datalist></div></div>${V=='y'?`<div class="chips stg">${Object.keys(ST).map(k=>`<button class="chip stb ${k==D.st?'on':''}" data-h="Estrategia ${ST[k][1]}: toca para ver cómo funciona" onclick="pickSt('${k}')">${ST[k][0]} ${ST[k][1]}<br><small>${D.pc[k].join('·')}</small></button>`).join('')}</div><div class="card" id="stx">${stExplain(D.st)}</div>`:''}${{y:vY,m:vM,c:vA,o:vO}[V]()}</div>`;
+g('app').innerHTML=`<div class="w"><div class="top"><h1><img class="logo" src="${ICON}" alt=""><span class="brand">BABILONIA</span>${D.name?`<span class="uname">${esc(D.name)}</span>`:''}</h1><div class="yr"><input id="yi" type="text" inputmode="numeric" maxlength="4" list="yl" autocomplete="off" aria-label="Año" value="${D.y}" data-h="📅 Escribe el año (ej. 2027). Si no existe, se crea vacío" onfocus="this.select()" onchange="setYear(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><datalist id="yl">${ys.map(y=>`<option value="${y}">`).join('')}</datalist></div></div>${V=='y'?`<div class="chips stg">${Object.keys(ST).map(k=>`<button class="chip stb ${k==D.st?'on':''}" data-h="Estrategia ${ST[k][1]}: toca para ver cómo funciona" onclick="pickSt('${k}')">${ST[k][0]} ${ST[k][1]}<br><small>${D.pc[k].join('·')}</small></button>`).join('')}</div>`:''}${{y:vY,m:vM,c:vA,o:vO}[V]()}</div>`;
 g('nav').innerHTML=[['y','📅','Resumen Anual'],['m','🗓️','Registro mensual'],['c','🐷','Ahorro'],['o','⚙️','Opciones']].map(([v,e,h])=>`<button class="${V==v?'on':''}" data-h="${h}" onclick="V='${v}';R();scrollTo(0,0)">${e}</button>`).join('')}
-function F(){const o=cur();g('sum').innerHTML=sumH(calc(o),calc(o));SC.forEach(c=>g('t-'+c[0]).textContent=$(sm(o[c[0]])));const s=sg(calc(o));cmp(ls,s);ls=s}
+function F(){const o=cur();g('sum').innerHTML=sumH(calc(o),calc(o));['nec','des','aho'].forEach(k=>{if(g('pb-'+k))g('pb-'+k).innerHTML=pendBk(o,k)});SC.forEach(c=>g('t-'+c[0]).textContent=$(sm(o[c[0]])));const s=sg(calc(o));cmp(ls,s);ls=s}
 function ed(k,i,f,v){const o=cur(),x=o[k].find(z=>z.id==i);if(f=='all'){x.q=null;x.m=isNaN(pn(v))?null:pn(v);o.g=o.g.filter(z=>!(z.k==k&&z.n==x.n&&z.src));}else if(f=='n'){o.g.forEach(z=>{if(z.k==k&&z.n==x.n)z.n=v});if(x.f)for(let j=D.mo+1;j<12;j++)D.yrs[D.y][j][k].forEach(z=>{if(z.n==x.n)z.n=v});x.n=v;if(!x.icon)x.icon=ico(v)}else{x[f]=isNaN(pn(v))?null:pn(v);o.g.forEach(z=>{if(z.k==k&&z.n==x.n&&z.src==f)z.a=x[f]||0});o.g=o.g.filter(z=>z.a>0||!z.src);if(x.f)pf(k,x)}save();F()}
 function pf(k,x){for(let j=D.mo+1;j<12;j++){const m=D.yrs[D.y][j],z=m[k].find(w=>w.n==x.n);if(z){z.q=x.q;z.m=x.m;z.f=true}else m[k].push({...x,id:id()})}}
 function fx(k,i){const x=cur()[k].find(z=>z.id==i);x.f=!x.f;if(x.f){pf(k,x);toast('📌 → '+MN[Math.min(D.mo+1,11)]+'…Dic')}save();R()}
@@ -363,7 +389,7 @@ function yy(d){const ys=Object.keys(D.yrs).map(Number).sort();D.y=ys[ys.indexOf(
 const SI={bab:{t:'Babilonia',e:'🏛️',d:'Es la base. Antes de gastar, guarda como mínimo el 10% de lo que ganas: págate primero. El resto se reparte entre lo necesario (70%) y lo que disfrutas (20%).',w:'Ideal si estás empezando, tus gastos fijos pesan mucho o tienes deudas por pagar.',g:'Cuando puedas, sube poco a poco hacia 50/30/20.'},
 c50:{t:'50/30/20',e:'⚖️',d:'El equilibrio ideal para personas asalariadas: la mitad del ingreso va a necesidades, 30% a deseos y 20% a ahorro e inversión.',w:'Recomendada si tus gastos fijos caben en la mitad de tu ingreso y ya ahorras más del 10%.',g:'Si aún no llegas, empieza con Babilonia y acércate mes a mes.'},
 c60:{t:'60/30/10',e:'🎯',d:'Pensada sobre todo para personas jubiladas o que priorizan su salud: más espacio para necesidades (salud, medicinas, cuidados) sin dejar de disfrutar.',w:'Recomendada si los gastos de salud pesan más o tus ingresos son fijos y no crecen.',g:'Mantiene el ahorro mínimo del 10% como reserva.'}};
-function pickSt(k){D.st=k;save();R()}
+function pickSt(k){D.st=k;save();R();stInfo(k)}
 function stInfo(k){const i=SI[k],P=D.pc[k],c=calc(cur()),sv=c.i?c.a/c.i*100:null;
 const tip=sv===null?'':sv<10?`Hoy ahorras ${sv.toFixed(0)}% de tus ingresos: asegura primero el 10% mínimo.`:sv<20?`Hoy ahorras ${sv.toFixed(0)}%: ya pasas el mínimo, apunta al 20%.`:`Hoy ahorras ${sv.toFixed(0)}%: ya alcanzas la meta del 20%.`;
 sheet(`<h3>${i.e} ${i.t}</h3><div class="stx">${[['mi-copper','🏠','Necesidades',P[0]],['mi-silver','🎉','Deseos',P[1]],['mi-bronze','🐷','Ahorro',P[2]]].map(([m,e,n,p])=>`<div><span class="meticon ${m}">${e}</span><b>${p}%</b><small>${n}${c.i?' · '+$(c.i*p/100):''}</small></div>`).join('')}</div><p class="stp">${i.d}</p><p class="stp"><b>Para quién:</b> ${i.w}</p><p class="stp">${i.g}</p>${tip?`<p class="sttip">${tip}</p>`:''}`,'Entendido')}
@@ -424,7 +450,7 @@ function fundCard(f,idx){const t=timeline(f.key)[D.y];if(!t)return '';const sv=D
 const dp=t.dep.reduce((q,v)=>q+v,0),wd=t.wd.reduce((q,v)=>q+v,0),wl=sv.w.filter(z=>z.y==D.y).sort((a,b)=>b.m-a.m);
 const ch=lineChart({series:[{name:f.name,color:col,vals:t.bal,fill:1}],ref:refIdx(D.y),h:160,hline:goal?{v:goal,label:'Meta '+$(goal)}:null,tip:i=>`<b>${MFULL[i]} ${D.y}</b>Saldo: ${$(t.bal[i])}<br>Depósito: ${$(t.dep[i])}${t.wd[i]?'<br>Retiro: −'+$(t.wd[i]):''}${goal?'<br>Meta: '+$(goal):''}`});
 return `<div class="card cat-aho fund"><div class="sh"><span>${f.icon} ${esc(f.name)}</span><b>${$(now)}</b></div>${goal?`<div class="lgl"><span>🎯 Meta ${$(goal)}</span><span>${pc.toFixed(0)}%</span></div><div class="bar"><i class="metal-a" style="width:${pc}%"></i></div>${ok?'<div class="bn okb">🏆 ¡Meta alcanzada!</div>':`<div class="muted small">Faltan ${$(goal-now)}</div>`}`:'<div class="muted small">Sin meta definida · toca 🎯 Meta</div>'}${ch}<div class="lgl"><span>Depositado ${D.y}: ${$(dp)}</span><span>Retirado: ${$(wd)}</span></div><div class="f"><button onclick="goalSheet('${k}')">🎯 Meta</button><button onclick="wdSheet('${k}')">↓ Retirar</button></div>${wl.map(w=>`<div class="lgl"><span>📉 ${MN[w.m]} · ${$(w.a)}${w.note?' · '+esc(w.note):''}</span><button class="editicon" onclick="delW('${k}','${w.id}')">🗑</button></div>`).join('')}</div>`}
-function vA(){D.extra[D.y]=D.extra[D.y]||{aguinaldo:{amount:0,items:[]},escolar:{amount:0,items:[]}};const fs=funds();return `<div class="viewtitle">🐷 Ahorro anual</div><div class="viewsub">Cada ahorro que registres aparece aquí con su gráfica, meta y retiros.</div>${goalBanner()}${totalCard(fs)}${fs.map(fundCard).join('')}${extraHelp()}<div class="extraGrid">${extraBox('aguinaldo','Aguinaldo','🎄')}${extraBox('escolar','Salario Escolar','🎓')}</div>`}
+function vA(){D.extra[D.y]=D.extra[D.y]||{aguinaldo:{amount:0,items:[]},escolar:{amount:0,items:[]}};const fs=funds();return `<div class="viewtitle">🐷 Ahorro anual</div><div class="viewsub">Cada ahorro que registres aparece aquí con su gráfica, meta y retiros.</div>${goalBanner()}<div class="cols">${totalCard(fs)}${fs.map(fundCard).join('')}${extraHelp()}</div><div class="extraGrid">${extraBox('aguinaldo','Aguinaldo','🎄')}${extraBox('escolar','Salario Escolar','🎓')}</div>`}
 const fundBy=k=>{k=decodeURIComponent(k);return funds().find(f=>f.key===k)};
 function goalSheet(k){const f=fundBy(k);if(!f)return;const v=D.sav[f.key]||{};sheet(`<h3>🎯 Meta · ${esc(f.name)}</h3><label>Monto de la meta<input id="gv" inputmode="decimal" value="${qv(v.goal)}" placeholder="0.00"></label><div class="f"><button class="gold" onclick="saveGoal('${k}')">Guardar</button>${v.goal?`<button onclick="saveGoal('${k}',1)">Quitar meta</button>`:''}</div>`)}
 function saveGoal(k,clear){const f=fundBy(k);if(!f)return;const v=SVI(f.key),a=nn(g('gv').value);v.name=f.name;v.icon=f.icon;v.goal=clear?null:(a&&a>0?a:null);cx();toast(v.goal?'🎯 Meta guardada':'Meta quitada')}
